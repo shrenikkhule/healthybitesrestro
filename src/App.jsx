@@ -12,6 +12,7 @@ import { Navbar } from "./components/Navbar";
 import { HomePage } from "./pages/Homepage/HomePage";
 import { MenuPage } from "./pages/MenuPage";
 import { AboutPage } from "./pages/AboutPage";
+import Footer from "./components/Footer";
 
 function AppLayout() {
   return (
@@ -26,6 +27,7 @@ function AppLayout() {
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
+      <Footer />
     </>
   );
 }

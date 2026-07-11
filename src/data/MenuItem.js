@@ -21,18 +21,15 @@ export const restaurantInfo = {
   },
 };
 
-
-
 export const menuItems = [
-  // ── SOYA CHAAP ──────────────────────────────────────────────────────────────
+  
   {
-    id: 1,
     name: "Soya Malai Chaap",
     category: "soya",
     desc: "Less Spicy in Fresh Cream",
     priceHalf: 160,
     priceFull: 290,
-    price: 160, // default (half) for cart
+    price: 160, 
     rating: 4.9,
     reviews: 512,
     img: "🍢",
@@ -41,7 +38,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 2,
     name: "Soya Masala Chaap",
     category: "soya",
     desc: "Medium Spicy & Spicy",
@@ -56,7 +52,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 3,
     name: "Soya Afgani Chaap",
     category: "soya",
     desc: "Non Spicy in Fresh Cream",
@@ -71,7 +66,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 4,
     name: "Soya Irani Chaap",
     category: "soya",
     desc: "Spicy in Fresh Cream",
@@ -86,7 +80,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 5,
     name: "Soya Aachari Chaap",
     category: "soya",
     desc: "Medium Spicy in Achari Flavor",
@@ -101,7 +94,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 6,
     name: "Soya Pudina Chaap",
     category: "soya",
     desc: "Medium Spicy in Pudina Flavor",
@@ -116,13 +108,12 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 7,
     name: "Soya Tandoori Chaap",
     category: "soya",
     desc: "Spicy Tandoori Style",
     priceHalf: null,
     priceFull: null,
-    price: 160, // price not fully visible in image, using estimate
+    price: 160, 
     rating: 4.9,
     reviews: 445,
     img: "♨️",
@@ -131,9 +122,8 @@ export const menuItems = [
     hasSizes: true,
   },
 
-  // ── PANEER TIKKA ────────────────────────────────────────────────────────────
+  
   {
-    id: 8,
     name: "Paneer Malai Tikka",
     category: "paneer",
     desc: "Less Spicy in Fresh Cream",
@@ -148,7 +138,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 9,
     name: "Paneer Masala Tikka",
     category: "Paneer",
     desc: "Medium Spicy & Spicy",
@@ -163,7 +152,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 10,
     name: "Paneer Afgani Tikka",
     category: "paneer",
     desc: "Non Spicy in Fresh Cream",
@@ -178,7 +166,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 11,
     name: "Paneer Irani Tikka",
     category: "paneer",
     desc: "Spicy in Fresh Cream",
@@ -193,7 +180,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 12,
     name: "Paneer Aachari Tikka",
     category: "paneer",
     desc: "Medium Spicy in Achari Flavor",
@@ -208,7 +194,6 @@ export const menuItems = [
     hasSizes: true,
   },
   {
-    id: 13,
     name: "Paneer Pudina Tikka",
     category: "paneer",
     desc: "Medium Spicy in Pudina Flavor",
@@ -223,9 +208,7 @@ export const menuItems = [
     hasSizes: true,
   },
 
-  // ── MIXED ───────────────────────────────────────────────────────────────────
   {
-    id: 14,
     name: "Mix Malai",
     category: "mix",
     desc: "Paneer + Soya Less Spicy in Fresh Cream",
@@ -240,7 +223,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 15,
     name: "Mix Masala",
     category: "mix",
     desc: "Paneer + Soya Medium Spicy & Spicy",
@@ -255,7 +237,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 16,
     name: "Mix Afgani",
     category: "mix",
     desc: "Paneer + Soya Non Spicy in Fresh Cream",
@@ -270,7 +251,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 17,
     name: "Mix Irani",
     category: "mix",
     desc: "Paneer + Soya Spicy in Fresh Cream",
@@ -285,7 +265,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 18,
     name: "Mix Achari",
     category: "mix",
     desc: "Paneer + Soya Medium Spicy in Achari Flavor",
@@ -300,7 +279,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 19,
     name: "Mix Pudina",
     category: "mix",
     desc: "Paneer + Soya Medium Spicy in Pudina Flavor",
@@ -314,10 +292,7 @@ export const menuItems = [
     veg: true,
     hasSizes: false,
   },
-
-  // ── HEALTHY BITES SPECIAL ───────────────────────────────────────────────────
   {
-    id: 20,
     name: "Tawa Chap",
     category: "Healthy Bites Special",
     desc: "Paneer + Soya Mix — Tawa Style",
@@ -331,10 +306,7 @@ export const menuItems = [
     veg: true,
     hasSizes: true,
   },
-
-  // ── RUMALI ROTI ─────────────────────────────────────────────────────────────
   {
-    id: 21,
     name: "Rumali Roti",
     category: "roti",
     desc: "Soft, thin paper-like roti — pairs with any chaap or tikka",
@@ -349,7 +321,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 21,
     name: "Lachha Paratha",
     category: "roti",
     desc: "Soft, thin paper-like roti — pairs with any chaap or tikka",
@@ -364,7 +335,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 21,
     name: "Tandoori Roti",
     category: "roti",
     desc: "Soft, thin paper-like roti — pairs with any chaap or tikka",
@@ -379,7 +349,6 @@ export const menuItems = [
     hasSizes: false,
   },
   {
-    id: 21,
     name: "Butter Roti",
     category: "roti",
     desc: "Soft, thin paper-like roti — pairs with any chaap or tikka",

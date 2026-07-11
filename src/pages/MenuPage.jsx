@@ -1,19 +1,10 @@
-import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence, getDefaultTransition } from "framer-motion";
 import { FiSearch, FiX, FiChevronDown } from "react-icons/fi";
 import { GiChiliPepper, GiHotMeal } from "react-icons/gi";
 import { MenuCard } from "../components/MenuCard";
-import { menuItems } from "../data/MenuItem";
-
-/* ── design tokens ──────────────────────────────────────────────────────────
-   paper   #FBF7EE   warm ivory page base (NOT white, NOT dark)
-   orange  #FF5A1F   tandoor-fire primary
-   ember   #C2410C   deep orange, headlines / gradients
-   leaf    #6FBE44   fresh-veg green
-   basil   #2F6B31   deep green, text accents
-   char    #2B211A   warm charcoal ink (body text)
-   masala  #FFB100   turmeric yellow, stamps / highlights
-──────────────────────────────────────────────────────────────────────────── */
+import { API_BASE_URL } from "../api/api";
+// import { menuItems } from "../data/MenuItem";
 
 const PAGE_BG = "#FBF7EE";
 
@@ -25,8 +16,6 @@ const CATEGORY_META = {
   roti: { label: "Roti & Add-Ons", emoji: "🫓" },
 };
 
-// Reads the description/tag and estimates a 1–3 spice rating.
-// This is a genuine read of the data, not a decorative random number.
 function getSpiceLevel(item) {
   const d = item.desc.toLowerCase();
   if (d.includes("non spicy") || d.includes("less spicy")) return 1;
@@ -88,6 +77,20 @@ export function MenuPage() {
   const [spice, setSpice] = useState("all");
   const [sort, setSort] = useState("recommended");
 
+  const [menuItems, setMenuItems] = useState([]);
+  const getData = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/menu`);
+      const result = await response.json();
+      setMenuItems(result.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    getData();
+  }, []);
   const categories = useMemo(() => {
     const seen = new Map();
     menuItems.forEach((m) => {
@@ -96,33 +99,38 @@ export function MenuPage() {
         seen.set(key, CATEGORY_META[key]?.label || m.category);
     });
     return ["All", ...seen.values()];
-  }, []);
+  }, [menuItems]);
+  const avgRating = useMemo(() => {
+    if (!menuItems.length) return "0.0";
 
-  const avgRating = useMemo(
-    () =>
-      (menuItems.reduce((s, m) => s + m.rating, 0) / menuItems.length).toFixed(
-        1,
-      ),
-    [],
-  );
-
+    return (
+      menuItems.reduce((s, m) => s + m.rating, 0) / menuItems.length
+    ).toFixed(1);
+  }, [menuItems]);
   const filtered = useMemo(() => {
     let list = menuItems.filter((m) => {
       const label =
         CATEGORY_META[m.category.toLowerCase()]?.label || m.category;
+
       const matchCat = cat === "All" || label === cat;
       const matchSpice = spice === "all" || getSpiceLevel(m) === spice;
+
       const q = search.toLowerCase();
       const matchSearch =
         m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q);
+
       return matchCat && matchSpice && matchSearch;
     });
+
     if (sort === "priceLow") list = [...list].sort((a, b) => a.price - b.price);
+
     if (sort === "priceHigh")
       list = [...list].sort((a, b) => b.price - a.price);
+
     if (sort === "rating") list = [...list].sort((a, b) => b.rating - a.rating);
+
     return list;
-  }, [search, cat, spice, sort]);
+  }, [menuItems, search, cat, spice, sort]);
 
   const activeFilters = [
     cat !== "All" && { key: "cat", label: cat, clear: () => setCat("All") },
@@ -142,11 +150,11 @@ export function MenuPage() {
     <div style={{ background: PAGE_BG }} className="min-h-screen">
       {/* Google fonts: Fredoka (display), Bebas Neue (ticket/stamp caps), Poppins (body) */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap');
-        .font-display { font-family: 'Fredoka', sans-serif; }
-        .font-stamp { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.08em; }
-        .font-body { font-family: 'Poppins', sans-serif; }
-      `}</style>
+          @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap');
+          .font-display { font-family: 'Fredoka', sans-serif; }
+          .font-stamp { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.08em; }
+          .font-body { font-family: 'Poppins', sans-serif; }
+        `}</style>
 
       {/* ── HERO ── torn-paper tandoor banner ─────────────────────────────── */}
       <div

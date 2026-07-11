@@ -12,7 +12,6 @@ import {
 } from "react-icons/fa";
 import ScrollCards from "./ScrollCards";
 import { Link } from "react-router-dom";
-import Footer from "../../components/Footer";
 
 // ── SPICE METER ───────────────────────────────────────────────────────────────
 function SpiceMeter({ level = 2 }) {
@@ -590,10 +589,6 @@ export function HomePage({ setTab }) {
         </Reveal>
       </div>
 
-      {/* ── FOOTER ─────────────────────────────────────────────────────── */}
-      <Footer />
-
-      {/* ── FLOATING CART ──────────────────────────────────────────────── */}
       {totalQty > 0 && (
         <button
           onClick={() => showToast("Opening cart... 🛒")}
