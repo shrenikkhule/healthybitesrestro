@@ -6,6 +6,23 @@ export function imgUrl(src) {
   return src.startsWith("/api/") ? `${API_URL}${src}` : src;
 }
 
+// ── House photos (public/dishes) used when a dish has no uploaded photo ──
+export const PHOTOS = {
+  paratha: { src: "/dishes/lachha-paratha.webp", sm: "/dishes/lachha-paratha-sm.webp", alt: "Flaky lachha paratha" },
+  paneer: { src: "/dishes/paneer-tikka.webp", sm: "/dishes/paneer-tikka-sm.webp", alt: "Paneer tikka skewers fresh off the tandoor" },
+  platter: { src: "/dishes/tikka-platter.webp", sm: "/dishes/tikka-platter-sm.webp", alt: "Smoky soya chaap tikka platter" },
+};
+
+/** The house photo that best matches a dish, or null. */
+export function housePhoto(item) {
+  const n = (item?.name || "").toLowerCase();
+  const c = (item?.category || "").toLowerCase();
+  if (/paratha|roti|naan|kulcha|bread/.test(n) || c === "roti") return PHOTOS.paratha;
+  if (/paneer/.test(n) || c === "paneer") return PHOTOS.paneer;
+  if (/chaap|soya|tikka|mix|platter|special/.test(n) || ["soya", "mix", "healthy bites special"].includes(c)) return PHOTOS.platter;
+  return null;
+}
+
 /**
  * Shrink a picked photo in the browser before upload:
  * max 1200px on the long side, WebP (JPEG fallback), roughly 100–300 KB.

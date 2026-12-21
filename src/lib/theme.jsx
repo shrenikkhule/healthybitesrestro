@@ -10,7 +10,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", theme === "dark");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0e0b09" : "#f8f3ea");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0b0a09" : "#f5f3ef");
   }, [theme]);
 
   // Follow the OS setting until the user picks a theme themselves

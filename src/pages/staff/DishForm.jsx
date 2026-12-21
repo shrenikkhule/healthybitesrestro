@@ -7,6 +7,8 @@ import { compressImage, imgUrl } from "../../lib/image";
 import { catLabel } from "../../lib/useMenu";
 import { money } from "../../lib/order";
 import { DishImage, Modal, Spinner, Switch, VegMark, useToast } from "../../components/ui";
+import { Steam } from "../../components/art";
+import { LuImage, LuTag, LuWallet, LuSettings2, LuNotebookPen } from "react-icons/lu";
 
 const TAGS = ["Bestseller", "Chef's Pick", "New", "Spicy", "Mild", "Tangy", "Must Try"];
 
@@ -33,6 +35,30 @@ function Field({ label, hint, children, className = "" }) {
       {children}
       {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
     </label>
+  );
+}
+
+function Section({ icon: Icon, title, children }) {
+  return (
+    <section className="space-y-4">
+      <h4 className="flex items-center gap-2.5 text-sm font-bold">
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-ember-500/12 text-ember-600 dark:text-ember-400">
+          <Icon size={15} />
+        </span>
+        {title}
+        <span className="h-px flex-1 bg-line" />
+      </h4>
+      {children}
+    </section>
+  );
+}
+
+function Rupee({ value, onChange, placeholder }) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-faint">₹</span>
+      <input className="input pl-8 font-semibold" type="number" min="0" inputMode="numeric" value={value} onChange={onChange} placeholder={placeholder} />
+    </div>
   );
 }
 
@@ -182,7 +208,7 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
         {/* PHOTO + PREVIEW */}
         <div className="space-y-4">
           <div>
-            <span className="label">Photo</span>
+            <span className="label flex items-center gap-1.5"><LuImage size={13} /> Photo</span>
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -221,14 +247,16 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
                     <Spinner />
                   ) : (
                     <>
-                      <FiUploadCloud size={34} className="transition group-hover:-translate-y-1" />
+                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-saffron via-ember-500 to-chilli text-white shadow-[0_12px_24px_-10px_rgb(232_93_12/0.8)] transition group-hover:-translate-y-1">
+                        <FiUploadCloud size={26} />
+                      </span>
                       <span className="text-sm font-bold">Tap to upload or drop a photo</span>
                       <span className="text-xs text-faint">JPG, PNG or WebP · auto-resized</span>
                     </>
                   )}
                 </button>
               )}
-              {photo && <span className="chip absolute left-3 top-3 bg-ember-500 text-white">New photo</span>}
+              {photo && <span className="chip absolute left-3 top-3 bg-gradient-to-br from-saffron to-chilli text-white">New photo</span>}
             </div>
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
             <button type="button" onClick={() => setUrlMode((v) => !v)} className="mt-2 flex items-center gap-1 text-xs font-bold text-muted hover:text-ember-500">
@@ -248,27 +276,35 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
           </div>
 
           <p className="rounded-2xl bg-surface-2 px-3 py-2.5 text-xs text-muted ring-1 ring-line">
-            No photo yet? The menu shows a designed cover in the dish's category colours until you add one.
+            No photo yet? Until you upload one, the menu shows a house photo that matches this dish.
           </p>
 
-          {/* live preview card */}
+          {/* live preview: how the dish will look on the menu */}
           <div className="hidden md:block">
-            <span className="label">Preview</span>
-            <div className="card overflow-hidden">
+            <span className="label">Live preview</span>
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-3 shadow-[var(--shadow)] ring-1 ring-line">
               {previewSrc ? (
-                <img src={previewSrc} alt="" className="aspect-[4/3] w-full object-cover" />
+                <img src={previewSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
               ) : (
-                <DishImage item={preview} rounded="rounded-none" className="aspect-[4/3] w-full" emojiSize="text-6xl" />
+                <DishImage item={preview} rounded="rounded-none" className="absolute inset-0 h-full w-full" emojiSize="text-6xl" large />
               )}
-              <div className="p-4">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-faint">
-                  {f.veg && <VegMark size={11} />} {catLabel(f.category) || "Category"}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/5" />
+              <Steam density={4} blur={12} className="absolute inset-x-[10%] top-0 h-[60%]" />
+              {f.tag && <span className="chip glass absolute left-3 top-3 text-white">{f.tag}</span>}
+              {!f.isAvailable && (
+                <span className="absolute left-1/2 top-1/3 -translate-x-1/2 -rotate-6 rounded-xl border-2 border-white/80 px-3 py-1 text-xs font-extrabold uppercase tracking-[0.25em] text-white">
+                  Sold out
+                </span>
+              )}
+              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">
+                  {f.veg && <VegMark size={10} />} {catLabel(f.category) || "Category"}
                 </p>
-                <p className="mt-0.5 font-display text-lg font-bold">{f.name || "Dish name"}</p>
-                <p className="line-clamp-2 text-xs text-muted">{f.desc || "Short description"}</p>
-                <p className="mt-2 text-sm font-extrabold text-ember-600 dark:text-ember-400">
+                <p className="mt-1 font-display text-xl font-bold leading-tight">{f.name || "Dish name"}</p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-white/65">{f.desc || "Short description"}</p>
+                <p className="mt-3 font-display text-lg font-bold text-saffron">
                   {f.hasSizes
-                    ? [f.priceHalf && `Half ${money(f.priceHalf)}`, f.priceFull && `Full ${money(f.priceFull)}`].filter(Boolean).join(" · ") || "₹–"
+                    ? [f.priceHalf && money(f.priceHalf), f.priceFull && money(f.priceFull)].filter(Boolean).join(" / ") || "₹–"
                     : f.price
                       ? money(f.price)
                       : "₹–"}
@@ -279,7 +315,8 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
         </div>
 
         {/* DETAILS */}
-        <div className="space-y-4">
+        <div className="space-y-7">
+          <Section icon={LuNotebookPen} title="Basics">
           <Field label="Dish name">
             <input className="input" value={f.name} maxLength={80} onChange={set("name")} placeholder="e.g. Soya Malai Chaap" />
           </Field>
@@ -304,6 +341,9 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
           <Field label="Description">
             <textarea className="input min-h-20" value={f.desc} maxLength={300} onChange={set("desc")} placeholder="Spice level, marinade, what it's served with…" />
           </Field>
+          </Section>
+
+          <Section icon={LuWallet} title="Prices & sizes">
 
           {/* PRICES */}
           <div className="rounded-2xl bg-surface-2 p-4 ring-1 ring-line">
@@ -317,39 +357,40 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
             <AnimatePresence mode="wait" initial={false}>
               {f.hasSizes ? (
                 <motion.div key="sizes" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 grid grid-cols-2 gap-3">
-                  <Field label="Half price ₹">
-                    <input className="input" type="number" min="0" inputMode="numeric" value={f.priceHalf} onChange={set("priceHalf")} placeholder="160" />
+                  <Field label="Half plate">
+                    <Rupee value={f.priceHalf} onChange={set("priceHalf")} placeholder="160" />
                   </Field>
-                  <Field label="Full price ₹">
-                    <input className="input" type="number" min="0" inputMode="numeric" value={f.priceFull} onChange={set("priceFull")} placeholder="290" />
+                  <Field label="Full plate">
+                    <Rupee value={f.priceFull} onChange={set("priceFull")} placeholder="290" />
                   </Field>
                 </motion.div>
               ) : (
                 <motion.div key="single" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4">
-                  <Field label="Price ₹">
-                    <input className="input" type="number" min="0" inputMode="numeric" value={f.price} onChange={set("price")} placeholder="160" />
+                  <Field label="Price">
+                    <Rupee value={f.price} onChange={set("price")} placeholder="160" />
                   </Field>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
+          </Section>
 
-          <div>
-            <span className="label">Badge</span>
+          <Section icon={LuTag} title="Badge">
             <div className="flex flex-wrap gap-1.5">
               {["", ...TAGS].map((t) => (
                 <button
                   key={t || "none"}
                   type="button"
                   onClick={() => set("tag")(t)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${f.tag === t ? "bg-ember-500 text-white" : "bg-surface-2 text-muted hover:text-fg"}`}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${f.tag === t ? "bg-gradient-to-br from-saffron via-ember-500 to-chilli text-white shadow-[0_6px_14px_-6px_rgb(232_93_12/0.9)]" : "bg-surface-2 text-muted ring-1 ring-line hover:text-fg"}`}
                 >
                   {t || "None"}
                 </button>
               ))}
             </div>
-          </div>
+          </Section>
 
+          <Section icon={LuSettings2} title="Status">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-4 ring-1 ring-line">
               <div>
@@ -366,6 +407,7 @@ export default function DishForm({ open, dish, categories, onClose, onSaved, onD
               <Switch checked={f.isAvailable} onChange={set("isAvailable")} label="Available" />
             </div>
           </div>
+          </Section>
         </div>
       </div>
     </Modal>

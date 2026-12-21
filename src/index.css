@@ -4,35 +4,43 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ───────────── Design tokens ─────────────
-   "Ember & Leaf": warm paper by day, charcoal-and-coals by night. */
+   "Charcoal & Saffron": smoky charcoal, tandoor glow and mint-chutney green.
+   Light = clean warm stone; dark = cinematic charcoal. */
 :root {
-  --bg: #f8f3ea;
-  --bg-2: #f1e9dc;
+  --bg: #f5f3ef;
+  --bg-2: #ece8e1;
   --surface: #ffffff;
-  --surface-2: #f6f0e6;
-  --surface-3: #ece3d4;
-  --fg: #1b1410;
-  --muted: #6e6255;
-  --faint: #a2968a;
-  --line: rgb(27 20 16 / 0.09);
-  --line-strong: rgb(27 20 16 / 0.16);
-  --shadow: 0 1px 2px rgb(60 30 10 / 0.05), 0 12px 32px -14px rgb(60 30 10 / 0.22);
-  --glow: rgb(242 84 27 / 0.18);
+  --surface-2: #f1eee9;
+  --surface-3: #e5e0d8;
+  --fg: #16130f;
+  --muted: #625b53;
+  --faint: #9a928a;
+  --line: rgb(22 19 15 / 0.08);
+  --line-strong: rgb(22 19 15 / 0.15);
+  --shadow: 0 1px 2px rgb(22 19 15 / 0.04), 0 18px 40px -22px rgb(22 19 15 / 0.28);
+  --glow: rgb(255 122 26 / 0.16);
+  /* charts: single-series mark + hairline grid (validated against the surfaces) */
+  --chart: #e85d0c;
+  --chart-hover: #c94e08;
+  --grid: #e7e7e7;
   color-scheme: light;
 }
 .dark {
-  --bg: #0e0b09;
-  --bg-2: #15100d;
-  --surface: #1a1411;
-  --surface-2: #221b17;
-  --surface-3: #2d241f;
-  --fg: #f7efe5;
-  --muted: #b5a698;
-  --faint: #7d7066;
-  --line: rgb(255 240 225 / 0.08);
-  --line-strong: rgb(255 240 225 / 0.15);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
-  --glow: rgb(255 106 43 / 0.22);
+  --bg: #0b0a09;
+  --bg-2: #110f0d;
+  --surface: #161412;
+  --surface-2: #1e1b18;
+  --surface-3: #2a2622;
+  --fg: #f6f2ec;
+  --muted: #aaa298;
+  --faint: #6e675f;
+  --line: rgb(255 245 230 / 0.07);
+  --line-strong: rgb(255 245 230 / 0.14);
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.5), 0 24px 48px -24px rgb(0 0 0 / 0.9);
+  --glow: rgb(255 122 26 / 0.22);
+  --chart: #f26b12;
+  --chart-hover: #ff8a3d;
+  --grid: #303030;
   color-scheme: dark;
 }
 
@@ -50,30 +58,35 @@
 }
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Manrope", ui-sans-serif, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --color-ink: #1b1410;
-  --color-cream: #f8f3ea;
-  --color-ember-50: #fff3ec;
-  --color-ember-100: #ffe3d2;
-  --color-ember-200: #ffc4a2;
-  --color-ember-300: #ff9e6b;
-  --color-ember-400: #ff7a3d;
-  --color-ember-500: #f2541b;
-  --color-ember-600: #d9420b;
-  --color-ember-700: #b0340c;
-  --color-ember-800: #8c2b10;
-  --color-ember-900: #5a1e0d;
-  --color-leaf-50: #ecfaf0;
-  --color-leaf-100: #d2f2db;
-  --color-leaf-300: #7fd796;
-  --color-leaf-400: #44c066;
-  --color-leaf-500: #22a447;
-  --color-leaf-600: #188a39;
-  --color-leaf-700: #146e30;
-  --color-leaf-900: #0c3a1b;
+  --color-ink: #16130f;
+  --color-cream: #f5f3ef;
+  /* tandoor: saffron → chilli */
+  --color-ember-50: #fff6ed;
+  --color-ember-100: #ffe8d1;
+  --color-ember-200: #ffcd9e;
+  --color-ember-300: #ffad66;
+  --color-ember-400: #ff8f33;
+  --color-ember-500: #ff7a1a;
+  --color-ember-600: #e85d0c;
+  --color-ember-700: #bd450b;
+  --color-ember-800: #923610;
+  --color-ember-900: #5c220c;
+  --color-saffron: #ffb53d;
+  --color-chilli: #e8380d;
+  /* mint chutney */
+  --color-leaf-50: #f2fae6;
+  --color-leaf-100: #e0f3c7;
+  --color-leaf-300: #b5e27a;
+  --color-leaf-400: #95cf4c;
+  --color-leaf-500: #74b52b;
+  --color-leaf-600: #5b961d;
+  --color-leaf-700: #46751a;
+  --color-leaf-900: #213a0e;
 
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -82,6 +95,8 @@
   --animate-float: float 6s ease-in-out infinite;
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-spin-slow: spin 18s linear infinite;
+  --animate-ken: ken 24s ease-in-out infinite alternate;
+  --animate-glow: glow 3.2s ease-in-out infinite;
 
   @keyframes flash {
     0%, 100% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0); }
@@ -91,10 +106,27 @@
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-10px) rotate(2deg); }
   }
+  @keyframes ken {
+    0% { transform: scale(1.04) translate3d(0, 0, 0); }
+    100% { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.08); }
+  }
   @keyframes shimmer {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
   }
+}
+
+/* Rising steam (used inline by <Steam/>) */
+@keyframes steam {
+  0% { transform: translate3d(0, 10%, 0) scale(0.55, 0.45); opacity: 0; }
+  15% { opacity: var(--steam-o, 0.55); }
+  50% { transform: translate3d(var(--steam-x, 10px), -45%, 0) scale(0.95, 0.9) skewX(-6deg); }
+  80% { opacity: calc(var(--steam-o, 0.55) * 0.4); }
+  100% { transform: translate3d(calc(var(--steam-x, 10px) * -1.4), -105%, 0) scale(1.45, 1.25) skewX(8deg); opacity: 0; }
 }
 
 @layer base {
@@ -119,6 +151,7 @@
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
+    .steam { display: none; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
@@ -132,13 +165,14 @@
   @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-45;
 }
 @utility btn-primary {
-  @apply btn bg-ember-500 text-white shadow-[0_10px_24px_-10px_rgb(242_84_27/0.75)] hover:-translate-y-px hover:bg-ember-600 hover:shadow-[0_14px_28px_-10px_rgb(242_84_27/0.8)];
+  @apply btn text-white shadow-[0_12px_28px_-12px_rgb(232_93_12/0.85),inset_0_1px_0_rgb(255_255_255/0.25)] hover:-translate-y-px hover:shadow-[0_18px_34px_-12px_rgb(232_93_12/0.95),inset_0_1px_0_rgb(255_255_255/0.3)] hover:brightness-110;
+  background-image: linear-gradient(135deg, var(--color-saffron), var(--color-ember-500) 45%, var(--color-chilli));
 }
 @utility btn-leaf {
-  @apply btn bg-leaf-600 text-white shadow-[0_10px_24px_-10px_rgb(24_138_57/0.7)] hover:-translate-y-px hover:bg-leaf-700;
+  @apply btn bg-leaf-600 text-white shadow-[0_10px_24px_-10px_rgb(91_150_29/0.8),inset_0_1px_0_rgb(255_255_255/0.2)] hover:-translate-y-px hover:bg-leaf-700;
 }
 @utility btn-ghost {
-  @apply btn bg-surface text-fg ring-1 ring-line-strong hover:bg-surface-2;
+  @apply btn bg-surface/70 text-fg ring-1 ring-line-strong backdrop-blur-md hover:bg-surface-2;
 }
 @utility btn-soft {
   @apply btn bg-surface-2 text-fg hover:bg-surface-3;
@@ -152,6 +186,15 @@
 @utility card {
   @apply rounded-3xl bg-surface ring-1 ring-line;
   box-shadow: var(--shadow);
+}
+@utility glass {
+  @apply bg-white/10 ring-1 ring-white/15 backdrop-blur-xl;
+}
+@utility serif {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
 }
 @utility eyebrow {
   @apply text-[11px] font-extrabold uppercase tracking-[0.2em] text-ember-600 dark:text-ember-400;
@@ -173,8 +216,16 @@
   background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+@utility noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
 @utility text-gradient {
-  @apply bg-gradient-to-r from-ember-500 via-ember-400 to-amber-400 bg-clip-text text-transparent;
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(100deg, var(--color-saffron) 0%, var(--color-ember-500) 50%, var(--color-chilli) 100%);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  padding-right: 0.08em;
 }
 @utility skeleton {
   background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);

@@ -10,7 +10,8 @@ import { chime, unlockAudio } from "../lib/sound";
 import { motion } from "framer-motion";
 import { DishImage, Logo, Modal, Spinner, ThemeToggle, TimerRing, VegMark, useToast } from "../components/ui";
 import { MenuPicker, CartLines, DiffList, cartTotal } from "../components/OrderBuilder";
-import { Confetti, IconOrb } from "../components/art";
+import { Confetti, Embers, IconOrb, Steam } from "../components/art";
+import { PHOTOS } from "../lib/image";
 import { LuScanSearch, LuCircleX, LuHeartHandshake, LuConciergeBell, LuNotebookPen, LuFlame } from "react-icons/lu";
 
 const STAGES = [
@@ -185,7 +186,7 @@ export default function OrderStatus() {
       <main className="mx-auto max-w-xl space-y-4 px-4">
         {/* STATUS HERO */}
         {isReady ? (
-          <motion.section initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-leaf-500 to-leaf-700 p-7 text-center text-white shadow-[0_24px_50px_-20px_rgb(24_138_57/0.8)]">
+          <motion.section initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-leaf-500 to-leaf-700 p-7 text-center text-white shadow-[0_24px_50px_-20px_rgb(91_150_29/0.8)]">
             <div className="absolute inset-0 grain opacity-30" />
             <Confetti />
             <motion.div
@@ -218,13 +219,21 @@ export default function OrderStatus() {
             <p className="mt-2 text-muted">Served at {fmtTime(order.servedAt)}. Thanks for dining with us.</p>
           </section>
         ) : (
-          <section className="relative overflow-hidden rounded-[2rem] bg-[#16100c] p-6 text-white shadow-2xl ring-1 ring-white/10">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-ember-500/30 blur-3xl" />
-            <div className="flex items-center justify-between font-mono text-xs text-white/50">
+          <section className="dark relative overflow-hidden rounded-[2rem] bg-[#0b0a09] p-6 text-white shadow-2xl ring-1 ring-white/10">
+            <img src={PHOTOS.platter.sm} alt="" className="absolute inset-y-0 right-0 h-full w-3/4 animate-ken object-cover opacity-55" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0b0a09] via-[#0b0a09]/85 to-[#0b0a09]/30" />
+            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 animate-glow rounded-full bg-ember-500/30 blur-3xl" />
+            {order.status === "in_kitchen" && (
+              <>
+                <Steam className="absolute right-0 top-0 h-[85%] w-2/3" blur={16} />
+                <Embers className="absolute inset-y-0 right-0 w-1/2" count={10} />
+              </>
+            )}
+            <div className="relative flex items-center justify-between font-mono text-xs text-white/50">
               <span>ORDER #{order.orderNumber}</span>
               <span>{identity(order).toUpperCase()}</span>
             </div>
-            <div className="mt-5 flex items-center gap-5">
+            <div className="relative mt-5 flex items-center gap-5">
               <TimerRing size={120} stroke={10} phase={ts.phase} progress={ts.progress} lockProgress={ts.lockProgress}>
                 {order.status === "draft" ? (
                   <LuNotebookPen size={34} strokeWidth={1.75} className="text-white/80" />

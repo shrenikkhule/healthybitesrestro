@@ -73,7 +73,7 @@ export default function OrderEditor({ open, onClose, order, menu, onSubmit }) {
               type="button"
               onClick={() => setTable(tableNumber === n ? "" : n)}
               className={`h-9 w-9 rounded-xl text-sm font-extrabold transition ${
-                tableNumber === n ? "bg-ember-500 text-white" : "bg-surface ring-1 ring-line hover:ring-ember-300"
+                tableNumber === n ? "bg-gradient-to-br from-saffron via-ember-500 to-chilli text-white shadow-[0_6px_14px_-6px_rgb(232_93_12/0.9)]" : "bg-surface ring-1 ring-line hover:ring-ember-300"
               }`}
             >
               {n}
@@ -136,7 +136,7 @@ export default function OrderEditor({ open, onClose, order, menu, onSubmit }) {
       )}
       {changes.length > 0 && (
         <div className="rounded-xl bg-sky-500/10 p-3 ring-1 ring-sky-500/30">
-          <p className="mb-2 text-xs font-bold text-sky-800">The kitchen will see these changes:</p>
+          <p className="mb-2 text-xs font-bold text-sky-800 dark:text-sky-200">The kitchen will see these changes:</p>
           <DiffList lines={changes} />
         </div>
       )}

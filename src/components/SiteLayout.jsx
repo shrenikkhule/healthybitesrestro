@@ -28,22 +28,24 @@ function Navbar() {
     return () => window.removeEventListener("scroll", on);
   }, []);
 
+  // Pages with a full-bleed photo hero get a dark, see-through bar until you scroll
+  const overHero = !scrolled && !open && (pathname === "/" || ["/menu", "/about", "/track"].some((p) => pathname.startsWith(p)));
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-bg/80 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.45)] backdrop-blur-xl" : "bg-transparent"
+      className={`sticky top-0 z-50 transition-all duration-500 ${overHero ? "dark" : ""} ${
+        scrolled ? "bg-bg/75 shadow-[0_10px_30px_-18px_rgb(0_0_0/0.45)] ring-1 ring-line backdrop-blur-2xl backdrop-saturate-150" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link to="/" aria-label="Home">
-          <Logo />
+          <Logo light={overHero} />
         </Link>
         <nav className="hidden items-center gap-1 rounded-full bg-surface/70 p-1 ring-1 ring-line backdrop-blur md:flex">
           {links.slice(0, 3).map((l) => {
             const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
             return (
               <NavLink key={l.to} to={l.to} className={`relative rounded-full px-4 py-1.5 text-sm font-bold transition ${active ? "text-white" : "text-muted hover:text-fg"}`}>
-                {active && <motion.span layoutId="nav-pill" transition={spring} className="absolute inset-0 rounded-full bg-ink dark:bg-ember-500" />}
+                {active && <motion.span layoutId="nav-pill" transition={spring} className="absolute inset-0 rounded-full bg-gradient-to-br from-saffron via-ember-500 to-chilli shadow-[0_6px_16px_-6px_rgb(232_93_12/0.9)]" />}
                 <span className="relative">{l.label}</span>
               </NavLink>
             );
@@ -97,8 +99,8 @@ function Navbar() {
 
 function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden bg-[#120d0a] text-white/70">
-      <div className="h-1 bg-gradient-to-r from-ember-500 via-amber-400 to-leaf-500" />
+    <footer className="relative mt-24 overflow-hidden bg-[#0b0a09] text-white/70">
+      <div className="h-px bg-gradient-to-r from-transparent via-ember-500/70 to-transparent" />
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-ember-500/15 blur-3xl" />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">

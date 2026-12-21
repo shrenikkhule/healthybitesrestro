@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { FiX, FiCheckCircle, FiAlertTriangle, FiInfo, FiSun, FiMoon } from "react-icons/fi";
 import { STATUS } from "../lib/order";
 import { useTheme } from "../lib/theme";
-import { imgUrl } from "../lib/image";
-import { DishArt, IconOrb } from "./art";
+import { imgUrl, housePhoto } from "../lib/image";
+import { DishArt, IconOrb, Steam } from "./art";
 import { LuUtensilsCrossed } from "react-icons/lu";
 
 export const spring = { type: "spring", stiffness: 380, damping: 32 };
@@ -177,15 +177,41 @@ export function ThemeToggle({ className = "" }) {
 }
 
 // ── Dish picture (photo, or generated artwork) ──
-export function DishImage({ item, className = "", emojiSize = "text-3xl", rounded = "rounded-2xl" }) {
+export function DishImage({ item, className = "", emojiSize = "text-3xl", rounded = "rounded-2xl", steam = false, large = false, zoom = false }) {
   const [failed, setFailed] = useState(false);
-  const src = imgUrl(item?.image);
+  const [loaded, setLoaded] = useState(false);
+  const own = imgUrl(item?.image);
+  const house = !own || failed ? housePhoto(item) : null;
+  const src = own && !failed ? own : house ? (large ? house.src : house.sm) : "";
+  // Shared house photos get a per-dish crop (and sometimes a mirror) so neighbours don't look identical
+  let houseStyle;
+  if (house && src) {
+    let h = 0;
+    for (const ch of item?.name || "") h = (h * 31 + ch.charCodeAt(0)) | 0;
+    h = Math.abs(h);
+    houseStyle = { objectPosition: `${[50, 20, 80, 35, 65][h % 5]}% ${[50, 30, 70, 40][(h >> 3) % 4]}%`, transform: (h >> 5) % 2 ? "scaleX(-1)" : undefined };
+  }
   return (
-    <div
-      className={`relative grid shrink-0 place-items-center overflow-hidden bg-surface-2 ${rounded} ${className}`}
-    >
-      {src && !failed ? (
-        <img src={src} alt={item?.name || ""} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+    <div className={`${/\b(absolute|fixed)\b/.test(className) ? "" : "relative"} grid shrink-0 place-items-center overflow-hidden bg-surface-3 ${rounded} ${className}`}>
+      {src ? (
+        <>
+          <img
+            src={src}
+            alt={item?.name || house?.alt || ""}
+            loading="lazy"
+            decoding="async"
+            onLoad={() => setLoaded(true)}
+            onError={() => (own && !failed ? setFailed(true) : null)}
+            style={houseStyle}
+            className={`h-full w-full object-cover transition-[opacity,transform,filter] duration-700 ease-out ${loaded ? "opacity-100 blur-0" : "opacity-0 blur-md"} ${zoom ? "group-hover:scale-110" : ""}`}
+          />
+          {steam && (
+            <>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
+              <Steam className="absolute inset-x-[6%] -top-[6%] h-[80%]" blur={large ? 16 : 10} />
+            </>
+          )}
+        </>
       ) : (
         <DishArt item={item} size={emojiSize} />
       )}

@@ -1,67 +1,93 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiCheck, FiAlertTriangle, FiZap, FiBell } from "react-icons/fi";
-import { LuFlame } from "react-icons/lu";
-import { IconOrb } from "../../components/art";
+import { LuFlame, LuTriangleAlert, LuConciergeBell, LuCircleCheckBig, LuChefHat, LuPackage } from "react-icons/lu";
+import { IconOrb, Steam } from "../../components/art";
 import { useAuth } from "../../lib/auth";
 import { api } from "../../lib/api";
 import { useOrderFeed } from "../../lib/useOrderFeed";
 import { useMenu, catLabel } from "../../lib/useMenu";
 import { useNow, fmtCountdown, fmtTime } from "../../lib/time";
 import { identity, timerState, SIZE_LABEL } from "../../lib/order";
+import { PHOTOS } from "../../lib/image";
 import { chime, unlockAudio } from "../../lib/sound";
-import StaffShell from "../../components/StaffShell";
+import StaffShell, { StaffHero } from "../../components/StaffShell";
 import { DishImage, Spinner, Switch, useToast, spring } from "../../components/ui";
 import { DiffList } from "../../components/OrderBuilder";
 
-const PHASE_STYLE = {
-  editable: { bar: "bg-leaf-500", text: "text-leaf-600 dark:text-leaf-400", label: "On time" },
-  locked: { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Final minutes · locked" },
-  overdue: { bar: "bg-red-500", text: "text-red-600 dark:text-red-400", label: "Overdue" },
+const PHASE = {
+  editable: {
+    label: "On time",
+    timer: "text-leaf-300",
+    bar: "bg-gradient-to-r from-leaf-300 to-leaf-500",
+    glow: "bg-leaf-500/25",
+    chip: "bg-leaf-500/20 text-leaf-200 ring-leaf-400/30",
+  },
+  locked: {
+    label: "Final minutes",
+    timer: "text-amber-300",
+    bar: "bg-gradient-to-r from-amber-300 to-amber-500",
+    glow: "bg-amber-500/30",
+    chip: "bg-amber-500/20 text-amber-200 ring-amber-400/30",
+  },
+  overdue: {
+    label: "Overdue",
+    timer: "text-red-400",
+    bar: "bg-gradient-to-r from-red-400 to-red-600",
+    glow: "bg-red-500/40",
+    chip: "bg-red-500/25 text-red-200 ring-red-400/40",
+  },
 };
 
 function Ticket({ order, t, busy, onReady, onAck }) {
   const ts = timerState(order, t);
-  const style = PHASE_STYLE[ts.phase] || PHASE_STYLE.editable;
+  const ph = PHASE[ts.phase] || PHASE.editable;
   const updated = order.revision > order.kitchenSeenRevision;
   const elapsedMin = Math.floor(Math.max(0, ts.elapsed) / 60000);
+  const qty = order.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
     <motion.article
       layout
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.85, y: -20, transition: { duration: 0.3 } }}
+      exit={{ opacity: 0, scale: 0.85, y: -20, transition: { duration: 0.35 } }}
       transition={spring}
       className={`card flex flex-col overflow-hidden ${
-        updated ? "animate-flash ring-2 ring-sky-400" : ts.phase === "overdue" ? "ring-2 ring-red-500" : ""
+        updated ? "animate-flash ring-2 ring-sky-400" : ts.phase === "overdue" ? "ring-2 ring-red-500/80" : ""
       }`}
     >
-      <div className="h-1.5 bg-surface-3">
-        <div className={`h-full ${style.bar}`} style={{ width: `${Math.max(4, ts.progress * 100)}%`, transition: "width 1s linear" }} />
-      </div>
-      <header className="flex items-start justify-between gap-3 border-b border-dashed border-line-strong px-4 pb-3 pt-3">
-        <div className="min-w-0">
-          <p className="font-mono text-sm font-bold text-faint">#{order.orderNumber}</p>
-          <h3 className="truncate font-display text-2xl font-bold leading-tight">{identity(order)}</h3>
-          <p className="text-xs text-muted">
-            In at {fmtTime(order.approvedAt)} · {elapsedMin} min ago{order.createdByName ? ` · ${order.createdByName}` : ""}
-          </p>
-        </div>
-        <div className="text-right">
-          <p className={`font-mono text-3xl font-bold leading-none tabular-nums ${style.text}`}>{fmtCountdown(ts.remaining)}</p>
-          <p className={`mt-1 text-[10px] font-bold uppercase tracking-wider ${style.text}`}>{style.label}</p>
+      {/* Dark header band: dish photo, steam and the countdown */}
+      <header className="dark relative overflow-hidden bg-[#0b0a09] px-4 pb-4 pt-4 text-white">
+        <DishImage item={order.items[0]} rounded="rounded-none" className="absolute inset-0 h-full w-full opacity-45" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0a09] via-[#0b0a09]/80 to-[#0b0a09]/30" />
+        <div className={`pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full blur-3xl ${ph.glow} ${ts.phase === "overdue" ? "animate-pulse" : "animate-glow"}`} />
+        <Steam density={3} blur={10} className="absolute right-0 top-0 h-full w-1/2" />
+
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-white/70 ring-1 ring-white/10">#{order.orderNumber}</span>
+              <span className={`chip px-2 py-0.5 text-[10px] uppercase tracking-wider ring-1 ${ph.chip}`}>{ph.label}</span>
+            </div>
+            <h3 className="mt-2 truncate font-display text-2xl font-bold leading-tight tracking-tight">{identity(order)}</h3>
+            <p className="mt-0.5 text-xs text-white/55">
+              In at {fmtTime(order.approvedAt)} · {elapsedMin} min ago{order.createdByName ? ` · ${order.createdByName}` : ""}
+            </p>
+          </div>
+          <div className="glass shrink-0 rounded-2xl px-3 py-2 text-right">
+            <p className={`font-mono text-3xl font-bold leading-none tabular-nums ${ph.timer}`}>{fmtCountdown(ts.remaining)}</p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-white/50">{qty} items</p>
+          </div>
         </div>
       </header>
+      <div className="h-1.5 bg-surface-3">
+        <div className={`h-full ${ph.bar}`} style={{ width: `${Math.max(4, ts.progress * 100)}%`, transition: "width 1s linear" }} />
+      </div>
 
       <AnimatePresence>
         {updated && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="mx-3 mt-3 rounded-2xl bg-sky-500/12 p-3 ring-1 ring-sky-500/40">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-sky-600 dark:text-sky-300">
@@ -78,36 +104,44 @@ function Ticket({ order, t, busy, onReady, onAck }) {
         )}
       </AnimatePresence>
 
-      <ul className="flex-1 space-y-2.5 px-4 py-3">
+      <ul className="flex-1 divide-y divide-line px-4 py-1">
         {order.items.map((i, k) => (
-          <li key={k} className="flex items-center gap-3">
-            <span className="grid h-9 min-w-10 place-items-center rounded-xl bg-fg font-mono text-lg font-bold text-bg">{i.quantity}</span>
-            <DishImage item={i} className="h-9 w-9" emojiSize="text-lg" rounded="rounded-lg" />
-            <div className="min-w-0">
+          <li key={k} className="flex items-center gap-3 py-2.5">
+            <span className="grid h-10 min-w-10 place-items-center rounded-xl bg-gradient-to-br from-saffron via-ember-500 to-chilli font-mono text-lg font-bold text-white shadow-[0_6px_14px_-6px_rgb(232_93_12/0.8)]">
+              {i.quantity}
+            </span>
+            <DishImage item={i} className="h-10 w-10" emojiSize="text-lg" rounded="rounded-xl" />
+            <div className="min-w-0 flex-1">
               <p className="text-[17px] font-bold leading-tight">
                 {i.name}
                 {i.size !== "single" && (
-                  <span className={`ml-2 rounded px-1.5 py-0.5 align-middle text-[11px] font-extrabold uppercase ${i.size === "full" ? "bg-ember-500 text-white" : "bg-surface-3 text-fg"}`}>
+                  <span
+                    className={`ml-2 rounded-md px-1.5 py-0.5 align-middle text-[11px] font-extrabold uppercase ${
+                      i.size === "full" ? "bg-fg text-bg" : "bg-surface-3 text-fg ring-1 ring-line-strong"
+                    }`}
+                  >
                     {SIZE_LABEL[i.size]}
                   </span>
                 )}
               </p>
-              {i.note && <p className="text-sm font-semibold italic text-amber-600 dark:text-amber-300">→ {i.note}</p>}
+              {i.note && <p className="mt-0.5 text-sm font-semibold italic text-amber-600 dark:text-amber-300">→ {i.note}</p>}
             </div>
           </li>
         ))}
       </ul>
       {order.notes && (
-        <p className="mx-4 mb-3 flex gap-2 rounded-xl bg-amber-400/15 px-3 py-2 text-sm font-semibold text-amber-800 dark:text-amber-200">
+        <p className="mx-4 mb-3 flex gap-2 rounded-xl bg-amber-400/12 px-3 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-400/25 dark:text-amber-200">
           <FiAlertTriangle className="mt-0.5 shrink-0" /> {order.notes}
         </p>
       )}
       <motion.button
+        whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.97 }}
         onClick={onReady}
         disabled={busy}
-        className="m-3 mt-auto flex items-center justify-center gap-2 rounded-2xl bg-leaf-600 py-4 text-base font-extrabold text-white shadow-[0_12px_24px_-12px_rgb(24_138_57/0.8)] transition hover:bg-leaf-500 disabled:opacity-50"
+        className="group relative m-3 mt-auto flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-br from-leaf-400 via-leaf-500 to-leaf-700 py-4 text-base font-extrabold text-white shadow-[0_14px_28px_-14px_rgb(91_150_29/0.9),inset_0_1px_0_rgb(255_255_255/0.25)] transition disabled:opacity-50"
       >
+        <span className="absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/25 blur-md transition-all duration-700 group-hover:left-[120%]" />
         {busy ? <Spinner /> : <><FiCheck size={20} /> Order completed</>}
       </motion.button>
     </motion.article>
@@ -135,18 +169,21 @@ function StockPanel() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4">
+    <div className="space-y-7">
       <p className="text-sm text-muted">Sold-out dishes can't be added by waiters or customers until you switch them back on.</p>
       {groups.map(([cat, list]) => (
         <section key={cat}>
           <h3 className="label">{catLabel(cat)}</h3>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {list.map((m) => (
-              <div key={m._id} className="card flex items-center gap-3 px-3 py-2.5">
-                <DishImage item={m} className="h-11 w-11" emojiSize="text-xl" rounded="rounded-xl" />
-                <span className={`flex-1 font-semibold ${m.isAvailable ? "" : "text-faint line-through"}`}>{m.name}</span>
+              <motion.div layout key={m._id} className={`card flex items-center gap-3 p-2.5 pr-4 transition ${m.isAvailable ? "" : "opacity-70"}`}>
+                <DishImage item={m} className={`h-14 w-14 ${m.isAvailable ? "" : "grayscale"}`} emojiSize="text-xl" rounded="rounded-2xl" />
+                <div className="min-w-0 flex-1">
+                  <p className={`truncate font-bold ${m.isAvailable ? "" : "text-faint line-through"}`}>{m.name}</p>
+                  <p className={`text-xs font-semibold ${m.isAvailable ? "text-leaf-600 dark:text-leaf-400" : "text-red-500"}`}>{m.isAvailable ? "In stock" : "Sold out"}</p>
+                </div>
                 <Switch checked={m.isAvailable} onChange={() => toggle(m)} label={`${m.name} in stock`} />
-              </div>
+              </motion.div>
             ))}
           </div>
         </section>
@@ -186,11 +223,11 @@ export default function KitchenDashboard() {
     () =>
       orders
         .filter((o) => o.status === "ready" || o.status === "served")
-        .sort((a, b) => new Date(b.readyAt) - new Date(a.readyAt))
-        .slice(0, 12),
+        .sort((a, b) => new Date(b.readyAt) - new Date(a.readyAt)),
     [orders],
   );
   const overdue = queue.filter((o) => timerState(o, t).phase === "overdue").length;
+  const awaiting = done.filter((o) => o.status === "ready").length;
 
   const call = async (order, path, msg) => {
     setBusyId(order._id);
@@ -214,11 +251,17 @@ export default function KitchenDashboard() {
   };
 
   const viewTabs = (
-    <div className="flex gap-1 rounded-xl bg-surface-2 p-1 ring-1 ring-line">
+    <div className="glass flex w-full gap-1 rounded-2xl p-1 sm:w-64">
       {[["tickets", `Tickets${queue.length ? ` · ${queue.length}` : ""}`], ["stock", "Stock"]].map(([k, l]) => (
-        <button key={k} onClick={() => setView(k)} className={`relative flex-1 rounded-lg px-3 py-1.5 text-sm font-bold ${view === k ? "text-white" : "text-muted"}`}>
-          {view === k && <motion.span layoutId="kds-tab" transition={spring} className="absolute inset-0 rounded-lg bg-fg" />}
-          <span className={`relative ${view === k ? "text-bg" : ""}`}>{l}</span>
+        <button key={k} onClick={() => setView(k)} className={`relative flex-1 rounded-xl px-3 py-2 text-sm font-bold transition ${view === k ? "text-white" : "text-white/60 hover:text-white"}`}>
+          {view === k && (
+            <motion.span
+              layoutId="kds-tab"
+              transition={spring}
+              className="absolute inset-0 rounded-xl bg-gradient-to-br from-saffron via-ember-500 to-chilli shadow-[0_6px_16px_-6px_rgb(232_93_12/0.9)]"
+            />
+          )}
+          <span className="relative">{l}</span>
         </button>
       ))}
     </div>
@@ -233,7 +276,7 @@ export default function KitchenDashboard() {
             animate={{ height: "auto" }}
             exit={{ height: 0 }}
             onClick={enableSound}
-            className="block w-full overflow-hidden bg-amber-400 text-center text-sm font-extrabold text-ink"
+            className="block w-full overflow-hidden bg-gradient-to-r from-saffron to-ember-500 text-center text-sm font-extrabold text-ink"
           >
             <span className="flex items-center justify-center gap-2 py-2"><FiBell /> Tap to turn on sound alerts for new orders</span>
           </motion.button>
@@ -241,66 +284,78 @@ export default function KitchenDashboard() {
       </AnimatePresence>
 
       <div className="mx-auto max-w-[1600px] p-3 sm:p-5">
-        <div className="mb-5 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl font-bold">Kitchen</h1>
-          <span className="chip bg-ember-500/12 text-ember-700 ring-1 ring-ember-500/30 dark:text-ember-300">{queue.length} cooking</span>
-          {overdue > 0 && <span className="chip animate-pulse bg-red-500 text-white">{overdue} overdue</span>}
-          <span className="chip bg-leaf-500/12 text-leaf-700 ring-1 ring-leaf-500/30 dark:text-leaf-300">
-            {done.filter((o) => o.status === "ready").length} awaiting pickup
-          </span>
-          <div className="ml-auto w-full sm:w-56">{viewTabs}</div>
-        </div>
+        <StaffHero
+          photo={PHOTOS.paneer.src}
+          eyebrow="Kitchen display"
+          title={
+            <span className="flex items-center gap-3">
+              <LuChefHat className="text-saffron" /> The <span className="text-gradient">pass</span>
+            </span>
+          }
+          action={viewTabs}
+          stats={[
+            { label: "Cooking now", value: queue.length, icon: LuFlame, tone: "bg-gradient-to-br from-saffron to-chilli text-white" },
+            { label: "Overdue", value: overdue, icon: LuTriangleAlert, tone: overdue ? "bg-red-500 text-white" : "bg-white/10 text-white/60", alert: overdue > 0 },
+            { label: "Awaiting pickup", value: awaiting, icon: LuConciergeBell, tone: "bg-leaf-500/20 text-leaf-300" },
+            { label: "Completed today", value: done.length, icon: LuCircleCheckBig, tone: "bg-white/10 text-saffron" },
+          ]}
+        />
 
-        {view === "stock" ? (
-          <StockPanel />
-        ) : loading ? (
-          <div className="flex justify-center py-24 text-ember-500"><Spinner /></div>
-        ) : (
-          <>
-            {queue.length ? (
-              <motion.div layout className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                <AnimatePresence mode="popLayout">
-                  {queue.map((o) => (
-                    <Ticket
-                      key={o._id}
-                      order={o}
-                      t={t}
-                      busy={busyId === o._id}
-                      onReady={() => call(o, "ready", `#${o.orderNumber} completed: waiter & customer notified`)}
-                      onAck={() => call(o, "ack")}
-                    />
-                  ))}
-                </AnimatePresence>
-              </motion.div>
-            ) : (
-              <div className="flex flex-col items-center rounded-[2rem] border-2 border-dashed border-line-strong py-24 text-center">
-                <IconOrb icon={LuFlame} size={72} />
-                <p className="mt-4 font-display text-2xl font-bold">Grill's clear</p>
-                <p className="mt-1 text-sm text-muted">Approved orders appear here instantly.</p>
-              </div>
-            )}
-
-            {done.length > 0 && (
-              <section className="mt-10">
-                <h2 className="label">Recently completed</h2>
-                <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
-                  {done.map((o) => (
-                    <motion.div layout key={o._id} className="w-56 shrink-0 rounded-2xl bg-surface p-3 ring-1 ring-line">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-faint">#{o.orderNumber}</span>
-                        <span className={o.status === "ready" ? "font-bold text-leaf-600 dark:text-leaf-400" : "text-faint"}>
-                          {o.status === "ready" ? "Awaiting pickup" : "Served"}
-                        </span>
-                      </div>
-                      <p className="mt-1 truncate font-bold">{identity(o)}</p>
-                      <p className="text-xs text-muted">Done {fmtTime(o.readyAt)}</p>
-                    </motion.div>
-                  ))}
+        <div className="mt-6">
+          {view === "stock" ? (
+            <StockPanel />
+          ) : loading ? (
+            <div className="flex justify-center py-24 text-ember-500"><Spinner /></div>
+          ) : (
+            <>
+              {queue.length ? (
+                <motion.div layout className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  <AnimatePresence mode="popLayout">
+                    {queue.map((o) => (
+                      <Ticket
+                        key={o._id}
+                        order={o}
+                        t={t}
+                        busy={busyId === o._id}
+                        onReady={() => call(o, "ready", `#${o.orderNumber} completed: waiter & customer notified`)}
+                        onAck={() => call(o, "ack")}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              ) : (
+                <div className="card flex flex-col items-center border-2 border-dashed border-line-strong bg-transparent py-20 text-center shadow-none">
+                  <IconOrb icon={LuFlame} size={76} />
+                  <p className="mt-5 font-display text-2xl font-bold">Grill's clear</p>
+                  <p className="mt-1 text-sm text-muted">Approved orders appear here instantly, with a sound if it's on.</p>
                 </div>
-              </section>
-            )}
-          </>
-        )}
+              )}
+
+              {done.length > 0 && (
+                <section className="mt-10">
+                  <h2 className="label flex items-center gap-2"><LuPackage /> Recently completed</h2>
+                  <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
+                    {done.slice(0, 12).map((o) => (
+                      <motion.div layout key={o._id} className="card flex w-64 shrink-0 items-center gap-3 p-3">
+                        <DishImage item={o.items[0]} className="h-12 w-12" emojiSize="text-lg" rounded="rounded-xl" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-mono font-bold text-faint">#{o.orderNumber}</span>
+                            <span className={o.status === "ready" ? "font-bold text-leaf-600 dark:text-leaf-400" : "text-faint"}>
+                              {o.status === "ready" ? "Awaiting pickup" : "Served"}
+                            </span>
+                          </div>
+                          <p className="truncate font-bold">{identity(o)}</p>
+                          <p className="text-xs text-muted">Done {fmtTime(o.readyAt)}</p>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </StaffShell>
   );

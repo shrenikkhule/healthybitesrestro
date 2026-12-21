@@ -108,7 +108,7 @@ export function Stars({ value = 5, size = 14, className = "" }) {
 // ── Glowing icon tile for empty states and heroes ──
 export function IconOrb({ icon: Icon, size = 64, tone = "ember", float = true, className = "" }) {
   const tones = {
-    ember: "from-ember-400 to-ember-700 shadow-[0_20px_50px_-15px_rgb(242_84_27/0.7)]",
+    ember: "from-ember-400 to-ember-700 shadow-[0_20px_50px_-15px_rgb(232_93_12/0.7)]",
     leaf: "from-leaf-400 to-leaf-700 shadow-[0_20px_50px_-15px_rgb(34_164_71/0.7)]",
     amber: "from-amber-300 to-amber-600 shadow-[0_20px_50px_-15px_rgb(245_158_11/0.7)]",
     slate: "from-stone-400 to-stone-700 shadow-[0_20px_50px_-15px_rgb(68_64_60/0.6)]",
@@ -144,6 +144,89 @@ export function Confetti({ count = 26 }) {
           />
         );
       })}
+    </div>
+  );
+}
+
+// ── Rising steam: soft blurred wisps that drift up, sway and fade ──
+const WISPS = [
+  { l: 18, w: 16, d: 0, t: 5.6, x: 14, o: 0.5 },
+  { l: 34, w: 20, d: 1.4, t: 6.4, x: -18, o: 0.62 },
+  { l: 50, w: 18, d: 2.9, t: 5.2, x: 12, o: 0.55 },
+  { l: 63, w: 22, d: 0.7, t: 6.8, x: -10, o: 0.6 },
+  { l: 76, w: 15, d: 3.6, t: 5.8, x: 16, o: 0.45 },
+  { l: 42, w: 26, d: 4.4, t: 7.2, x: -14, o: 0.4 },
+  { l: 26, w: 14, d: 5.2, t: 6, x: 8, o: 0.42 },
+];
+/**
+ * Place inside a relatively positioned box that sits over a hot dish.
+ * density 1–7 wisps; blur in px scales the softness.
+ */
+export function Steam({ className = "absolute inset-x-[8%] -top-[12%] h-[85%]", density = 7, blur = 14, speed = 1, opacity = 1 }) {
+  return (
+    <div className={`steam pointer-events-none select-none ${className}`} aria-hidden>
+      {WISPS.slice(0, density).map((w, i) => (
+        <span
+          key={i}
+          className="absolute bottom-0 block rounded-[50%] mix-blend-screen will-change-transform"
+          style={{
+            left: `${w.l - w.w / 2}%`,
+            width: `${w.w}%`,
+            height: "70%",
+            background: "radial-gradient(ellipse 50% 55% at 50% 60%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.35) 45%, transparent 72%)",
+            filter: `blur(${blur}px)`,
+            transformOrigin: "50% 100%",
+            animation: `steam ${w.t / speed}s cubic-bezier(0.37, 0, 0.36, 1) ${w.d / speed}s infinite`,
+            opacity: 0,
+            "--steam-x": `${w.x}px`,
+            "--steam-o": w.o * opacity,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// ── Glowing tandoor sparks drifting upward ──
+export function Embers({ count = 18, className = "absolute inset-0" }) {
+  return (
+    <div className={`steam pointer-events-none overflow-hidden ${className}`} aria-hidden>
+      {Array.from({ length: count }).map((_, i) => {
+        const size = 2 + (i % 4);
+        return (
+          <motion.span
+            key={i}
+            className="absolute bottom-0 block rounded-full"
+            style={{
+              left: `${(i * 53 + 7) % 100}%`,
+              width: size,
+              height: size,
+              background: i % 3 ? "#ffb53d" : "#ff7a1a",
+              boxShadow: `0 0 ${size * 3}px ${size}px rgb(255 140 40 / 0.55)`,
+            }}
+            initial={{ y: 0, opacity: 0 }}
+            animate={{ y: [0, -260 - (i % 5) * 70], x: [0, (i % 2 ? 1 : -1) * (12 + (i % 6) * 6), (i % 2 ? -1 : 1) * 8], opacity: [0, 1, 0.8, 0] }}
+            transition={{ duration: 4.5 + (i % 5) * 0.9, delay: (i * 0.37) % 5, repeat: Infinity, ease: "easeOut" }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Endless scrolling ticker ──
+export function Marquee({ items, className = "" }) {
+  const row = [...items, ...items];
+  return (
+    <div className={`relative flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)] ${className}`}>
+      <motion.div className="flex shrink-0 items-center gap-10 pr-10" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 38, repeat: Infinity, ease: "linear" }}>
+        {row.map((t, i) => (
+          <span key={i} className="flex shrink-0 items-center gap-10 whitespace-nowrap">
+            {i % 2 ? <span className="serif text-[1.15em] text-ember-500">{t}</span> : <span>{t}</span>}
+            <LuSparkles className="text-ember-500/70" size="0.6em" />
+          </span>
+        ))}
+      </motion.div>
     </div>
   );
 }
