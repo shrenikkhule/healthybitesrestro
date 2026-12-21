@@ -13,16 +13,6 @@ export function ThemeProvider({ children }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0b0a09" : "#f5f3ef");
   }, [theme]);
 
-  // Follow the OS setting until the user picks a theme themselves
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const on = (e) => {
-      if (!localStorage.getItem("hb_theme")) setTheme(e.matches ? "dark" : "light");
-    };
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-
   const toggle = useCallback(() => {
     setTheme((t) => {
       const next = t === "dark" ? "light" : "dark";
