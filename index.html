@@ -2,9 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/healthy.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>healthybites</title>
+    <link rel="icon" type="image/png" href="/healthy.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c1917" />
+    <meta name="description" content="Dhanvi's Eat Healthy Bites: Delhi-style soya chaap and paneer tikka, pure veg. Order at your table and track it live." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+    <script>
+      // Apply the saved theme before first paint (no flash)
+      (function () {
+        try {
+          var t = localStorage.getItem("hb_theme");
+          if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          if (t === "dark") document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <title>Dhanvi's Eat Healthy Bites</title>
   </head>
   <body>
     <div id="root"></div>

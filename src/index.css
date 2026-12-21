@@ -1,1 +1,186 @@
 @import "tailwindcss";
+
+/* Dark mode is driven by a .dark class on <html> (set by the theme toggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────── Design tokens ─────────────
+   "Ember & Leaf": warm paper by day, charcoal-and-coals by night. */
+:root {
+  --bg: #f8f3ea;
+  --bg-2: #f1e9dc;
+  --surface: #ffffff;
+  --surface-2: #f6f0e6;
+  --surface-3: #ece3d4;
+  --fg: #1b1410;
+  --muted: #6e6255;
+  --faint: #a2968a;
+  --line: rgb(27 20 16 / 0.09);
+  --line-strong: rgb(27 20 16 / 0.16);
+  --shadow: 0 1px 2px rgb(60 30 10 / 0.05), 0 12px 32px -14px rgb(60 30 10 / 0.22);
+  --glow: rgb(242 84 27 / 0.18);
+  color-scheme: light;
+}
+.dark {
+  --bg: #0e0b09;
+  --bg-2: #15100d;
+  --surface: #1a1411;
+  --surface-2: #221b17;
+  --surface-3: #2d241f;
+  --fg: #f7efe5;
+  --muted: #b5a698;
+  --faint: #7d7066;
+  --line: rgb(255 240 225 / 0.08);
+  --line-strong: rgb(255 240 225 / 0.15);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -18px rgb(0 0 0 / 0.8);
+  --glow: rgb(255 106 43 / 0.22);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-ink: #1b1410;
+  --color-cream: #f8f3ea;
+  --color-ember-50: #fff3ec;
+  --color-ember-100: #ffe3d2;
+  --color-ember-200: #ffc4a2;
+  --color-ember-300: #ff9e6b;
+  --color-ember-400: #ff7a3d;
+  --color-ember-500: #f2541b;
+  --color-ember-600: #d9420b;
+  --color-ember-700: #b0340c;
+  --color-ember-800: #8c2b10;
+  --color-ember-900: #5a1e0d;
+  --color-leaf-50: #ecfaf0;
+  --color-leaf-100: #d2f2db;
+  --color-leaf-300: #7fd796;
+  --color-leaf-400: #44c066;
+  --color-leaf-500: #22a447;
+  --color-leaf-600: #188a39;
+  --color-leaf-700: #146e30;
+  --color-leaf-900: #0c3a1b;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-flash: flash 1.4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: spin 18s linear infinite;
+
+  @keyframes flash {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(56 189 248 / 0); }
+    50% { box-shadow: 0 0 0 6px rgb(56 189 248 / 0.35); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+  ::selection {
+    @apply bg-ember-500 text-white;
+  }
+  button:not(:disabled),
+  [role="button"],
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ───────────── Components ───────────── */
+@utility btn {
+  @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-45;
+}
+@utility btn-primary {
+  @apply btn bg-ember-500 text-white shadow-[0_10px_24px_-10px_rgb(242_84_27/0.75)] hover:-translate-y-px hover:bg-ember-600 hover:shadow-[0_14px_28px_-10px_rgb(242_84_27/0.8)];
+}
+@utility btn-leaf {
+  @apply btn bg-leaf-600 text-white shadow-[0_10px_24px_-10px_rgb(24_138_57/0.7)] hover:-translate-y-px hover:bg-leaf-700;
+}
+@utility btn-ghost {
+  @apply btn bg-surface text-fg ring-1 ring-line-strong hover:bg-surface-2;
+}
+@utility btn-soft {
+  @apply btn bg-surface-2 text-fg hover:bg-surface-3;
+}
+@utility btn-danger {
+  @apply btn bg-surface text-red-600 ring-1 ring-red-500/30 hover:bg-red-500/10 dark:text-red-400;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg outline-none transition placeholder:text-faint focus:border-ember-400 focus:ring-4 focus:ring-ember-500/15;
+}
+@utility card {
+  @apply rounded-3xl bg-surface ring-1 ring-line;
+  box-shadow: var(--shadow);
+}
+@utility eyebrow {
+  @apply text-[11px] font-extrabold uppercase tracking-[0.2em] text-ember-600 dark:text-ember-400;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-extrabold uppercase tracking-wider text-muted;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility grain {
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+@utility text-gradient {
+  @apply bg-gradient-to-r from-ember-500 via-ember-400 to-amber-400 bg-clip-text text-transparent;
+}
+@utility skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  @apply animate-shimmer rounded-xl;
+}
+@utility safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
